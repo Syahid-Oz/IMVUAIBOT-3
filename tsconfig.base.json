@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "module": "CommonJS",
+    "target": "es2016",
+    "lib": [
+      "dom",
+      "es2019"
+    ],
+    "moduleResolution": "Node",
+    "rootDir": ".",
+    "baseUrl": ".",
+    "composite": true,
+    "sourceMap": true,
+    "isolatedModules": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "useDefineForClassFields": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "downlevelIteration": true
+  },
+  "ts-node": {
+    "transpileOnly": true,
+    "moduleTypes": {
+      "packages/**/*.ts": "cjs",
+      "src/**/*.ts": "cjs",
+      "scripts/**/*.ts": "cjs"
+    }
+  },
+  "exclude": [
+    "node_modules"
+  ]
+}
