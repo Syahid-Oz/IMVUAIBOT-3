@@ -13,7 +13,6 @@ A JavaScript/TypeScript AI-powered bot for IMVU that automatically replies to ro
 - **🧠 AI Memory** - Remembers conversation context per user
 - **👋 Welcome Messages** - Greets new users joining the room
 - **🎭 Customizable** - Full control over bot personality, name, and behavior
-- **🎵 Room Music** - Plays music in the room via the room radio (yt-dlp powered)
 
 ## 🚀 Quick Start
 
@@ -161,28 +160,6 @@ While the bot is running, you can use these commands:
 | `/help` | Show available commands |
 | `/logout` | Logout and return to login state |
 | `/exit` | Shutdown the bot |
-
-### Music (room chat)
-
-When the bot account is a room moderator, anyone in the room can control the room radio:
-
-| Command | Description |
-|---------|-------------|
-| `!play <song or URL>` | Search (or use a direct URL) and play in the room radio |
-| `!skip` | Skip to the next queued track |
-| `!stop` | Stop playback and clear the queue |
-| `!np` | Show the now playing track |
-| `!queue` | Show the queue |
-| `!radio` | Show radio status |
-| `!help` | Show music commands |
-
-Supported audio formats:
-
-- The bot runs an FFmpeg pipeline that decodes any input and broadcasts **MP3 128 kbps** on a local HTTP port.
-- Visitors hear it through the IMVU room radio, which points at that MP3 stream.
-- IMVU clients require a **public HTTPS URL** for the radio stream (see `MUSIC_PUBLIC_STREAM_URL`). Without it, playback still runs locally but visitors cannot hear it.
-- Supported inputs: YouTube/search (falls back to SoundCloud when YouTube blocks the host), direct audio URLs (mp3, m4a, aac, ogg, wav, flac, webm), radio/stream URLs (m3u8, pls, Icecast), and local files.
-- The bot account must be a room moderator or owner to change the radio.
 
 ## 📝 How It Works
 
