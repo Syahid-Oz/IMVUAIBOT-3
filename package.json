@@ -48,6 +48,6 @@
     "@imvu/client": "^0.1.0",
     "dotenv": "^16.0.3",
     "ts-node": "^10.9.1",
-    "typescript": "^5.0.4"
+    "typescript": "^7.0.2"
   }
 }
