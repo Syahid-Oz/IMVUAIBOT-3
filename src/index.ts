@@ -23,6 +23,7 @@ import { onRoomMessage, onUserJoined, sendRoomMessage, observeRoomEvent, setRoom
 import { chatReply, registerSelfIds } from './ai/ai';
 import { startCommandLine, splitReply, humanDelay } from './console';
 import { FriendRequestManager, createFriendRequestManager } from './imvu/friendRequests';
+import { MusicService } from './music/service';
 import { registerBotSelfId, onPrivateMessage, handlePrivateMessage } from './imvu/messages';
 import { IMQMessageMount } from '../packages/imq/src/message/IMQMessageMount';
 import {
@@ -45,6 +46,7 @@ let room: RoomConnection | null = null;
 let chatbotEnabled = false;
 let booted = false;
 let friendManager: FriendRequestManager | null = null;
+let musicService: MusicService | null = null;
 let inboxMount: IMQMessageMount | null = null;
 let presenceTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -255,6 +257,11 @@ async function start(): Promise<void> {
 		`[✓] Room connected (${config.roomId}${room.roomName ? ` - ${room.roomName}` : ''})`
 	);
 
+	// Music service (room radio playback)
+	musicService = new MusicService(account, config.roomId);
+	await musicService.init();
+	console.log('[✓] Music service initialized');
+
 	// [4/5] AI
 	console.log('\n[4/5] Initializing AI...');
 	if (hasAi(config)) {
@@ -303,6 +310,64 @@ async function start(): Promise<void> {
 
 		console.log(`\nUser${userId}:`);
 		console.log(text);
+
+		// Music commands (prefix '!').
+		const musicTrimmed = text.trim();
+		if (musicTrimmed.startsWith('!')) {
+			if (!musicService) {
+				return;
+			}
+			const parts = musicTrimmed.slice(1).split(/\s+/);
+			const cmd = (parts[0] || '').toLowerCase();
+			const arg = parts.slice(1).join(' ').trim();
+			let reply = '';
+			try {
+				switch (cmd) {
+					case 'play':
+					case 'p':
+						if (!arg) {
+							reply = 'Usage: !play <song name or URL>';
+						} else {
+							reply = await musicService.play(arg);
+						}
+						break;
+					case 'skip':
+					case 's':
+						reply = await musicService.skip();
+						break;
+					case 'stop':
+						reply = await musicService.stop();
+						break;
+					case 'np':
+					case 'nowplaying':
+						reply = musicService.nowPlaying();
+						break;
+					case 'queue':
+					case 'q':
+						reply = musicService.queueList();
+						break;
+					case 'radio':
+						reply = await musicService.status();
+						break;
+					case 'help':
+						reply =
+							'Music: !play <song|url>, !skip, !stop, !np, !queue, !radio';
+						break;
+					default:
+						return;
+				}
+			} catch (error) {
+				reply = `Music error: ${String(error).slice(0, 100)}`;
+			}
+			if (reply && room?.mount) {
+				try {
+					await sendRoomMessage(room.mount, reply, config.maxReplyLength);
+				} catch {
+					// ignore
+				}
+			}
+			return;
+		}
 
 		// Room seat commands: anyone can type "+sit", "+stand", "+position".
 		const trimmed = text.trim().toLowerCase();
@@ -506,6 +571,12 @@ async function shutdown(code: number, explicitLogout = false): Promise<void> {
 	if (inboxMount) {
 		inboxMount.removeAllListeners();
 		inboxMount = null;
+	}
+
+	// Stop music playback (best-effort)
+	if (musicService) {
+		void musicService.shutdown().catch(() => {});
+		musicService = null;
 	}
 
 	// 4 + 5. Leave room and close the realtime connection
